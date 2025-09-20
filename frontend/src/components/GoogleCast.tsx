@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { VideoType } from '../pages/Home';
 import updateVideoProgressById from '../api/actions/updateVideoProgressById';
 
@@ -215,17 +215,34 @@ const GoogleCast = ({ video, setRefresh, onWatchStateChanged }: GoogleCastProps)
     return <p>Video for cast not found...</p>;
   }
 
+  useEffect(() => {
+    const script = document.createElement('script');
+
+    script.src = "https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1";
+    // script.async = true;
+    script.type ="text/javascript"
+
+    document.body.appendChild(script);
+
+    return () => {
+      document.body.removeChild(script);
+    }
+  }, []);
+
+  const ref = useRef<any>(null);
+  useEffect(() => {
+    const gcLauncher = document.createElement('google-cast-launcher');
+    gcLauncher.id = "castbutton";
+    ref?.current?.appendChild?.(gcLauncher);
+
+    return () => {
+      ref?.current?.removeChild?.(gcLauncher);
+    }
+  });
+
   return (
     <>
-      <>
-        <script
-          type="text/javascript"
-          src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"
-        ></script>
-
-        {/* @ts-expect-error React does not know what to do with the google-cast-launcher, but it works. */}
-        <google-cast-launcher id="castbutton"></google-cast-launcher>
-      </>
+      <div ref={ref} />
     </>
   );
 };
